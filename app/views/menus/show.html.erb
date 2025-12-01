@@ -1,0 +1,14 @@
+<div class="max-w-3xl rounded-2xl border border-stone-200 bg-white p-8 shadow-sm">
+  <p class="text-sm text-stone-500"><%= l(@menu.available_on, format: :long) %></p>
+  <h1 class="mt-2 text-4xl font-semibold text-stone-900"><%= @menu.title %></h1>
+  <p class="mt-4 text-lg text-stone-700"><%= @menu.description %></p>
+  <p class="mt-4 text-sm font-semibold <%= @menu.available? ? "text-emerald-600" : "text-rose-600" %>">
+    <%= @menu.available? ? "Disponible" : "Indisponible" %>
+  </p>
+
+  <div class="mt-6 flex gap-4">
+    <%= link_to "Modifier", edit_menu_path(@menu), class: "rounded-md bg-stone-900 px-4 py-2 text-sm font-semibold text-white" %>
+    <%= link_to "Retour à la liste", menus_path, class: "rounded-md border border-stone-300 px-4 py-2 text-sm text-stone-700" %>
+  </div>
+</div>
+

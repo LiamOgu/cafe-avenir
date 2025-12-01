@@ -1,0 +1,20 @@
+<div class="max-w-3xl rounded-2xl border border-stone-200 bg-white p-8 shadow-sm">
+  <p class="text-sm text-stone-500"><%= l(@commande.pickup_at, format: :long) %></p>
+  <h1 class="mt-2 text-4xl font-semibold text-stone-900"><%= @commande.name %></h1>
+  <p class="mt-4 text-stone-700">
+    <%= @commande.email %> · <%= @commande.phone %>
+  </p>
+  <p class="mt-4 text-lg text-stone-700 whitespace-pre-line"><%= @commande.details %></p>
+  <p class="mt-4 text-2xl font-semibold text-stone-900">
+    <%= @commande.total.present? ? number_to_currency(@commande.total, unit: "€") : "Total à confirmer" %>
+  </p>
+  <p class="mt-4 text-sm uppercase tracking-wide <%= @commande.status == "ready" ? "text-emerald-600" : "text-stone-500" %>">
+    Statut : <%= @commande.status %>
+  </p>
+
+  <div class="mt-6 flex gap-4">
+    <%= link_to "Modifier", edit_commande_path(@commande), class: "rounded-md bg-stone-900 px-4 py-2 text-sm font-semibold text-white" %>
+    <%= link_to "Retour aux commandes", commandes_path, class: "rounded-md border border-stone-300 px-4 py-2 text-sm text-stone-700" %>
+  </div>
+</div>
+

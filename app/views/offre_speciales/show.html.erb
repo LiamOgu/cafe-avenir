@@ -1,0 +1,24 @@
+<div class="max-w-3xl rounded-2xl border border-stone-200 bg-white p-8 shadow-sm">
+  <p class="text-sm text-stone-500">
+    <% if @offre_speciale.starts_on.present? %>
+      <%= l(@offre_speciale.starts_on) %> - <%= l(@offre_speciale.ends_on) if @offre_speciale.ends_on.present? %>
+    <% else %>
+      Offre permanente
+    <% end %>
+  </p>
+  <h1 class="mt-2 text-4xl font-semibold text-stone-900"><%= @offre_speciale.title %></h1>
+  <p class="mt-4 text-lg text-stone-700"><%= @offre_speciale.description %></p>
+  <p class="mt-4 text-2xl font-semibold text-stone-900"><%= number_to_currency(@offre_speciale.price, unit: "€") %></p>
+  <% if @offre_speciale.eco_tag.present? %>
+    <span class="mt-4 inline-flex items-center rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700"><%= @offre_speciale.eco_tag %></span>
+  <% end %>
+  <p class="mt-4 text-sm font-semibold <%= @offre_speciale.active? ? "text-emerald-600" : "text-rose-600" %>">
+    <%= @offre_speciale.active? ? "Active" : "Inactive" %>
+  </p>
+
+  <div class="mt-6 flex gap-4">
+    <%= link_to "Modifier", edit_offre_speciale_path(@offre_speciale), class: "rounded-md bg-stone-900 px-4 py-2 text-sm font-semibold text-white" %>
+    <%= link_to "Retour aux offres", offre_speciales_path, class: "rounded-md border border-stone-300 px-4 py-2 text-sm text-stone-700" %>
+  </div>
+</div>
+

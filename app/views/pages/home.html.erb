@@ -1,0 +1,88 @@
+<section class="rounded-3xl bg-gradient-to-br from-emerald-600 to-stone-900 p-10 text-white shadow-xl">
+  <div class="max-w-3xl">
+    <p class="text-sm uppercase tracking-[0.3em] text-emerald-100">Le Café de l’Avenir</p>
+    <h1 class="mt-3 text-4xl font-semibold">Saveurs artisanales & engagement durable</h1>
+    <p class="mt-4 text-lg text-emerald-100">
+      Menu du jour, offres solidaires et commandes à emporter pour préparer vos pauses gourmandes.
+    </p>
+    <div class="mt-6 flex flex-wrap gap-4">
+      <%= link_to "Voir le menu", menus_path, class: "rounded-md bg-white px-5 py-2.5 text-sm font-semibold text-stone-900" %>
+      <%= link_to "Réserver une table", new_reservation_path, class: "rounded-md border border-white/40 px-5 py-2.5 text-sm font-semibold text-white" %>
+      <%= link_to "Commander à emporter", new_commande_path, class: "rounded-md border border-white/40 px-5 py-2.5 text-sm font-semibold text-white" %>
+    </div>
+  </div>
+</section>
+
+<section class="mt-12">
+  <div class="flex items-center justify-between">
+    <div>
+      <h2 class="text-2xl font-semibold text-stone-900">Menu du jour</h2>
+      <p class="mt-1 text-stone-600">Préparé avec des produits bio et locaux.</p>
+    </div>
+    <%= link_to "Tous les menus", menus_path, class: "text-sm font-semibold text-emerald-700 hover:underline" %>
+  </div>
+  <div class="mt-6 grid gap-6 md:grid-cols-2">
+    <% if @today_menus.any? %>
+      <% @today_menus.each do |menu| %>
+        <article class="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
+          <h3 class="text-xl font-semibold text-stone-900"><%= menu.title %></h3>
+          <p class="mt-2 text-stone-600"><%= menu.description %></p>
+          <p class="mt-4 text-sm text-stone-500">Disponible aujourd’hui</p>
+        </article>
+      <% end %>
+    <% else %>
+      <div class="rounded-2xl border border-dashed border-stone-300 bg-white p-6 text-stone-600">
+        Le menu du jour sera publié très prochainement.
+      </div>
+    <% end %>
+  </div>
+</section>
+
+<section class="mt-12">
+  <div class="flex items-center justify-between">
+    <div>
+      <h2 class="text-2xl font-semibold text-stone-900">Offres spéciales</h2>
+      <p class="mt-1 text-stone-600">Solidarité, saisonnalité et circuits courts.</p>
+    </div>
+    <%= link_to "Découvrir toutes les offres", offre_speciales_path, class: "text-sm font-semibold text-emerald-700 hover:underline" %>
+  </div>
+  <div class="mt-6 grid gap-6 md:grid-cols-3">
+    <% if @highlighted_offers.any? %>
+      <% @highlighted_offers.each do |offer| %>
+        <article class="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
+          <p class="text-sm text-stone-500">
+            <% if offer.starts_on.present? %>
+              Jusqu’au <%= l(offer.ends_on || offer.starts_on) %>
+            <% else %>
+              Offre permanente
+            <% end %>
+          </p>
+          <h3 class="mt-2 text-xl font-semibold text-stone-900"><%= offer.title %></h3>
+          <p class="mt-2 text-stone-600"><%= offer.description %></p>
+          <p class="mt-4 text-lg font-semibold text-stone-900"><%= number_to_currency(offer.price, unit: "€") %></p>
+          <% if offer.eco_tag.present? %>
+            <span class="mt-3 inline-flex items-center rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700"><%= offer.eco_tag %></span>
+          <% end %>
+        </article>
+      <% end %>
+    <% else %>
+      <div class="rounded-2xl border border-dashed border-stone-300 bg-white p-6 text-stone-600 md:col-span-3">
+        Aucune offre mise en avant pour le moment.
+      </div>
+    <% end %>
+  </div>
+</section>
+
+<section class="mt-12 grid gap-6 md:grid-cols-2">
+  <div class="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
+    <h3 class="text-xl font-semibold text-stone-900">Réserver une table</h3>
+    <p class="mt-2 text-stone-600">Service à table, espace cosy et coin lecture.</p>
+    <%= link_to "Planifier une réservation", new_reservation_path, class: "mt-4 inline-block rounded-md bg-emerald-600 px-4 py-2 text-sm font-semibold text-white" %>
+  </div>
+  <div class="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
+    <h3 class="text-xl font-semibold text-stone-900">Commander à emporter</h3>
+    <p class="mt-2 text-stone-600">Click & collect prêt à l’heure souhaitée.</p>
+    <%= link_to "Programmer un retrait", new_commande_path, class: "mt-4 inline-block rounded-md bg-stone-900 px-4 py-2 text-sm font-semibold text-white" %>
+  </div>
+</section>
+

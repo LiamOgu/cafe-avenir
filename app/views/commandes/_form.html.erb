@@ -1,0 +1,56 @@
+<%= form_with model: commande, class: "space-y-6" do |form| %>
+  <% if commande.errors.any? %>
+    <div class="rounded-md border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900">
+      <p class="font-semibold"><%= pluralize(commande.errors.count, "erreur") %> doivent être corrigées :</p>
+      <ul class="mt-2 list-disc space-y-1 pl-5">
+        <% commande.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="grid gap-6 md:grid-cols-2">
+    <div>
+      <%= form.label :name, "Nom", class: "block text-sm font-medium text-stone-700" %>
+      <%= form.text_field :name, class: "mt-1 w-full rounded-md border-stone-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500" %>
+    </div>
+    <div>
+      <%= form.label :email, class: "block text-sm font-medium text-stone-700" %>
+      <%= form.email_field :email, class: "mt-1 w-full rounded-md border-stone-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500" %>
+    </div>
+  </div>
+
+  <div class="grid gap-6 md:grid-cols-2">
+    <div>
+      <%= form.label :phone, "Téléphone", class: "block text-sm font-medium text-stone-700" %>
+      <%= form.telephone_field :phone, class: "mt-1 w-full rounded-md border-stone-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500" %>
+    </div>
+    <div>
+      <%= form.label :pickup_at, "Créneau de retrait", class: "block text-sm font-medium text-stone-700" %>
+      <%= form.datetime_field :pickup_at, class: "mt-1 w-full rounded-md border-stone-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500" %>
+    </div>
+  </div>
+
+  <div>
+    <%= form.label :details, "Détails de la commande", class: "block text-sm font-medium text-stone-700" %>
+    <%= form.text_area :details, rows: 4, placeholder: "Boisson, viennoiserie, allergies…", class: "mt-1 w-full rounded-md border-stone-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500" %>
+  </div>
+
+  <div class="grid gap-6 md:grid-cols-2">
+    <div>
+      <%= form.label :total, "Total estimé (€)", class: "block text-sm font-medium text-stone-700" %>
+      <%= form.number_field :total, step: 0.5, class: "mt-1 w-full rounded-md border-stone-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500" %>
+    </div>
+    <div>
+      <%= form.label :status, "Statut", class: "block text-sm font-medium text-stone-700" %>
+      <%= form.select :status, Commande::STATUSES, {}, class: "mt-1 w-full rounded-md border-stone-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500" %>
+    </div>
+  </div>
+
+  <div class="flex gap-4">
+    <%= form.submit class: "rounded-md bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-emerald-500" %>
+    <%= link_to "Annuler", commandes_path, class: "rounded-md border border-stone-300 px-4 py-2 text-sm text-stone-700" %>
+  </div>
+<% end %>
+

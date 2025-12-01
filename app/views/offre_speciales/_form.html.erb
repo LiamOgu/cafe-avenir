@@ -1,0 +1,55 @@
+<%= form_with model: offre_speciale, class: "space-y-6" do |form| %>
+  <% if offre_speciale.errors.any? %>
+    <div class="rounded-md border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900">
+      <p class="font-semibold"><%= pluralize(offre_speciale.errors.count, "erreur") %> empêchent la sauvegarde :</p>
+      <ul class="mt-2 list-disc space-y-1 pl-5">
+        <% offre_speciale.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div>
+    <%= form.label :title, "Titre", class: "block text-sm font-medium text-stone-700" %>
+    <%= form.text_field :title, class: "mt-1 w-full rounded-md border-stone-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500" %>
+  </div>
+
+  <div>
+    <%= form.label :description, class: "block text-sm font-medium text-stone-700" %>
+    <%= form.text_area :description, rows: 4, class: "mt-1 w-full rounded-md border-stone-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500" %>
+  </div>
+
+  <div class="grid gap-6 md:grid-cols-2">
+    <div>
+      <%= form.label :price, "Prix (€)", class: "block text-sm font-medium text-stone-700" %>
+      <%= form.number_field :price, step: 0.5, class: "mt-1 w-full rounded-md border-stone-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500" %>
+    </div>
+    <div>
+      <%= form.label :eco_tag, "Mention éco-responsable", class: "block text-sm font-medium text-stone-700" %>
+      <%= form.text_field :eco_tag, placeholder: "Circuit court, bio...", class: "mt-1 w-full rounded-md border-stone-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500" %>
+    </div>
+  </div>
+
+  <div class="grid gap-6 md:grid-cols-2">
+    <div>
+      <%= form.label :starts_on, "Début", class: "block text-sm font-medium text-stone-700" %>
+      <%= form.date_field :starts_on, class: "mt-1 w-full rounded-md border-stone-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500" %>
+    </div>
+    <div>
+      <%= form.label :ends_on, "Fin", class: "block text-sm font-medium text-stone-700" %>
+      <%= form.date_field :ends_on, class: "mt-1 w-full rounded-md border-stone-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500" %>
+    </div>
+  </div>
+
+  <div class="flex items-center gap-3 pt-2">
+    <%= form.check_box :active, class: "h-4 w-4 rounded border-stone-300 text-emerald-600 focus:ring-emerald-500" %>
+    <%= form.label :active, "Offre active", class: "text-sm text-stone-700" %>
+  </div>
+
+  <div class="flex gap-4">
+    <%= form.submit class: "rounded-md bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-emerald-500" %>
+    <%= link_to "Annuler", offre_speciales_path, class: "rounded-md border border-stone-300 px-4 py-2 text-sm text-stone-700" %>
+  </div>
+<% end %>
+
