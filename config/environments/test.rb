@@ -31,6 +31,10 @@ Rails.application.configure do
   # Store uploaded files on the local file system in a temporary directory.
   config.active_storage.service = :test
 
+  # Use MiniMagick in tests to avoid requiring native libvips on CI or local
+  # machines that don't have vips installed.
+  config.active_storage.variant_processor = :mini_magick
+
   # Tell Action Mailer not to deliver emails to the real world.
   # The :test delivery method accumulates sent emails in the
   # ActionMailer::Base.deliveries array.

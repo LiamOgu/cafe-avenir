@@ -1,14 +1,28 @@
-<div class="max-w-3xl rounded-2xl border border-stone-200 bg-white p-8 shadow-sm">
-  <p class="text-sm text-stone-500"><%= l(@menu.available_on, format: :long) %></p>
-  <h1 class="mt-2 text-4xl font-semibold text-stone-900"><%= @menu.title %></h1>
-  <p class="mt-4 text-lg text-stone-700"><%= @menu.description %></p>
-  <p class="mt-4 text-sm font-semibold <%= @menu.available? ? "text-emerald-600" : "text-rose-600" %>">
-    <%= @menu.available? ? "Disponible" : "Indisponible" %>
-  </p>
+<div class="max-w-3xl overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm">
+  <div class="w-full aspect-[16/9] overflow-hidden bg-stone-100">
+    <% if (image_large = @menu.image_large).present? %>
+      <%= image_tag image_large,
+                    alt: (@menu.image_alt.presence || @menu.title),
+                    class: "h-full w-full object-cover object-center",
+                    width: 800, height: 450,
+                    loading: "lazy" %>
+    <% else %>
+      <div class="flex h-full w-full items-center justify-center bg-gradient-to-br from-stone-200 via-stone-100 to-white text-stone-400">
+        <span class="text-sm font-medium tracking-wide">Photo à venir</span>
+      </div>
+    <% end %>
+  </div>
+  <div class="p-8">
+    <p class="text-sm text-stone-500"><%= l(@menu.available_on, format: :long) %></p>
+    <h1 class="mt-2 text-4xl font-semibold text-stone-900"><%= @menu.title %></h1>
+    <p class="mt-4 text-lg text-stone-700"><%= @menu.description %></p>
+    <p class="mt-4 text-sm font-semibold <%= @menu.available? ? "text-emerald-600" : "text-rose-600" %>">
+      <%= @menu.available? ? "Disponible" : "Indisponible" %>
+    </p>
 
-  <div class="mt-6 flex gap-4">
-    <%= link_to "Modifier", edit_menu_path(@menu), class: "rounded-md bg-stone-900 px-4 py-2 text-sm font-semibold text-white" %>
-    <%= link_to "Retour à la liste", menus_path, class: "rounded-md border border-stone-300 px-4 py-2 text-sm text-stone-700" %>
+    <div class="mt-6 flex gap-4">
+      <%= link_to "Modifier", edit_menu_path(@menu), class: "rounded-md bg-stone-900 px-4 py-2 text-sm font-semibold text-white" %>
+      <%= link_to "Retour à la liste", menus_path, class: "rounded-md border border-stone-300 px-4 py-2 text-sm text-stone-700" %>
+    </div>
   </div>
 </div>
-

@@ -54,6 +54,8 @@ group :development, :test do
 
   # Omakase Ruby styling [https://github.com/rails/rubocop-rails-omakase/]
   gem "rubocop-rails-omakase", require: false
+  # Use MiniMagick for local image processing if libvips is not available
+  gem "mini_magick"
 end
 
 group :development do

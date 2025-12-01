@@ -43,7 +43,7 @@ class MenusController < ApplicationController
   end
 
   def menu_params
-    params.require(:menu).permit(:title, :description, :available_on, :available)
+    params.require(:menu).permit(:title, :description, :available_on, :available, :image, :image_alt)
   end
 end
 

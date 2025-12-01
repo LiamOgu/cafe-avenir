@@ -31,6 +31,12 @@ Rails.application.configure do
   # Store uploaded files on the local file system (see config/storage.yml for options).
   config.active_storage.service = :local
 
+  # Many developer machines don't have libvips installed. Use MiniMagick in
+  # development so image variants can be generated without the native libvips
+  # library. This relies on the `mini_magick` gem included in the :development
+  # group in the Gemfile.
+  config.active_storage.variant_processor = :mini_magick
+
   # Don't care if the mailer can't send.
   config.action_mailer.raise_delivery_errors = false
 
