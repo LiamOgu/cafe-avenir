@@ -74,3 +74,34 @@ ENTRYPOINT ["/rails/bin/docker-entrypoint"]
 # Start server via Thruster by default, this can be overwritten at runtime
 EXPOSE 80
 CMD ["./bin/thrust", "./bin/rails", "server"]
+
+# Final stage for app image
+FROM base
+
+# Run and own only the runtime files as a non-root user for security
+RUN groupadd --system --gid 1000 rails && \
+    useradd rails --uid 1000 --gid 1000 --create-home --shell /bin/bash
+
+# Créer le dossier tmp pour les sockets Puma
+RUN mkdir -p /rails/tmp/sockets /rails/tmp/pids && \
+    chown -R rails:rails /rails/tmp
+
+USER 1000:1000
+
+# Copy built artifacts: gems, application
+COPY --chown=rails:rails --from=build "${BUNDLE_PATH}" "${BUNDLE_PATH}"
+COPY --chown=rails:rails --from=build /rails /rails
+
+# Créer un script d'entrée personnalisé
+RUN echo '#!/bin/bash' > /rails/docker-entrypoint.sh && \
+    echo 'set -e' >> /rails/docker-entrypoint.sh && \
+    echo 'if [ -f tmp/pids/server.pid ]; then rm tmp/pids/server.pid; fi' >> /rails/docker-entrypoint.sh && \
+    echo 'exec "$@"' >> /rails/docker-entrypoint.sh && \
+    chmod +x /rails/docker-entrypoint.sh
+
+# Entrypoint personnalisé
+ENTRYPOINT ["/rails/docker-entrypoint.sh"]
+
+# Démarrer avec Puma au lieu de Thruster (plus standard)
+EXPOSE 3000
+CMD ["bundle", "exec", "puma", "-C", "config/puma.rb"]
