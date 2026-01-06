@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+BACKUP_FILE=${1:-}
+
+if [ -z "$BACKUP_FILE" ] || [ ! -f "$BACKUP_FILE" ]; then
+  echo "Usage: bin/import-db path/to/dump.sql.gz" >&2
+  exit 1
+fi
+
+if [ -z "${DATABASE_URL:-}" ]; then
+  echo "Erreur: DATABASE_URL doit être définie (fourni par Railway MySQL)." >&2
+  exit 1
+fi
+
+read -r HOST PORT USER PASS DBNAME <<<"$(ruby -ruri -e '
+  u = URI(ENV.fetch("DATABASE_URL"))
+  puts [u.host, u.port || 3306, u.user, u.password, u.path.delete_prefix("/")].join(" ")
+')"
+
+echo "Import vers ${DBNAME} sur ${HOST}:${PORT}..."
+
+gunzip -c "$BACKUP_FILE" | mysql \
+  -h "$HOST" -P "$PORT" \
+  -u "$USER" -p"$PASS" \
+  --protocol=TCP \
+  "$DBNAME"
+
+echo "Import terminé. Lancer les migrations si nécessaire :"
+echo "railway run bundle exec rails db:migrate"

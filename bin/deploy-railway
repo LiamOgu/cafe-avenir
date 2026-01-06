@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if ! command -v railway >/dev/null 2>&1; then
+  echo "Erreur: la CLI Railway est requise (https://railway.app/cli)." >&2
+  exit 1
+fi
+
+SERVICE=${SERVICE:-web}
+
+echo "Déploiement Railway avec le Dockerfile..."
+railway up --service "$SERVICE" --detach
+
+echo "Migration de la base distante..."
+railway run --service "$SERVICE" bundle exec rails db:migrate
+
+echo "Déploiement terminé. Vérifier la santé via /up et les logs Railway."

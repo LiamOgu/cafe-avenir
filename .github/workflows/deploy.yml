@@ -1,3 +1,52 @@
+name: Deploy to Railway (commenté)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    env:
+      RAILS_ENV: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.2.3'
+          bundler-cache: true
+      - name: Install system deps
+        run: sudo apt-get update -qq && sudo apt-get install -y libmariadb-dev-compat libmariadb-dev
+      - name: Bundle install
+        run: bundle install --with="" --without="development:production"
+      - name: Run tests (ajuste si nécessaire)
+        run: bundle exec rails test
+      - name: Precompile assets
+        env:
+          RAILS_ENV: production
+          RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
+        run: bundle exec rails assets:precompile
+
+  # deploy:
+  #   needs: build-test
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - uses: actions/checkout@v4
+  #     - uses: ruby/setup-ruby@v1
+  #       with:
+  #         ruby-version: '3.2.3'
+  #         bundler-cache: true
+  #     - name: Install Railway CLI
+  #       run: npm i -g @railway/cli
+  #     - name: Deploy via Railway
+  #       env:
+  #         RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+  #       run: railway up --service web --detach
+  #     - name: Migrate DB
+  #       env:
+  #         RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+  #       run: railway run --service web bundle exec rails db:migrate
 name: Deploy
 
 on:

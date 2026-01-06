@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+DB_NAME=${DB_NAME:-cafe_avenir_development}
+DB_USER=${DB_USER:-root}
+DB_PASS=${DB_PASS:-}
+DB_HOST=${DB_HOST:-localhost}
+DB_SOCKET=${DB_SOCKET:-/opt/lampp/var/mysql/mysql.sock}
+
+TIMESTAMP=$(date +"%Y%m%d%H%M%S")
+OUT_DIR=${OUT_DIR:-tmp}
+OUT_FILE="${OUT_DIR}/db-export-${TIMESTAMP}.sql.gz"
+
+mkdir -p "$OUT_DIR"
+
+echo "Export de ${DB_NAME} vers ${OUT_FILE}..."
+
+if [ -n "$DB_SOCKET" ]; then
+  mysqldump --single-transaction --quick --set-gtid-purged=OFF \
+    -u"$DB_USER" ${DB_PASS:+-p"$DB_PASS"} \
+    --socket="$DB_SOCKET" "$DB_NAME" | gzip > "$OUT_FILE"
+else
+  mysqldump --single-transaction --quick --set-gtid-purged=OFF \
+    -h "$DB_HOST" -u"$DB_USER" ${DB_PASS:+-p"$DB_PASS"} \
+    "$DB_NAME" | gzip > "$OUT_FILE"
+fi
+
+echo "Export terminé."
+echo "$OUT_FILE"
