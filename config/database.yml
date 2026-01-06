@@ -65,9 +65,11 @@ test:
 # for a full overview on how database connection configuration can be specified.
 #
 production:
-  <<: *default
-  database: cafe_avenir_production
-  username: rails
-  password: <%= ENV["DB_PASSWORD"] %>
-  host: db
-  socket: null
+  adapter: mysql2
+  encoding: utf8mb4
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS", 5) %>
+  host: <%= ENV["MYSQLHOST"] %>
+  port: <%= ENV["MYSQLPORT"] %>
+  username: <%= ENV["MYSQLUSER"] %>
+  password: <%= ENV["MYSQLPASSWORD"] %>
+  database: <%= ENV["MYSQLDATABASE"] %>
