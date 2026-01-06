@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SERVICE=${SERVICE:-web}
+
+echo "== Vérification de la master key locale =="
+if [ -f "config/master.key" ]; then
+  # On supprime les retours à la ligne pour éviter les erreurs de longueur de clé
+  LOCAL_KEY=$(tr -d '\n' < config/master.key)
+  if [ -z "$LOCAL_KEY" ]; then
+    echo "config/master.key est vide. Génère une nouvelle clé avec 'bin/rails secret'." >&2
+    exit 1
+  fi
+  echo "Master key locale trouvée (longueur: ${#LOCAL_KEY} caractères)."
+  echo "Mise à jour de RAILS_MASTER_KEY sur Railway..."
+  railway variables --set "RAILS_MASTER_KEY=$LOCAL_KEY"
+else
+  echo "Aucun fichier config/master.key trouvé."
+  echo "Tu peux en générer un avec :"
+  echo "  bin/rails secret > config/master.key"
+  echo "puis relancer ce script."
+  exit 1
+fi
+
+echo "== Variables Rails minimales =="
+railway variables --set "RAILS_ENV=production"
+railway variables --set "RACK_ENV=production"
+railway variables --set "RAILS_SERVE_STATIC_FILES=true"
+railway variables --set "RAILS_LOG_TO_STDOUT=true"
+railway variables --set "RAILS_LOG_LEVEL=info"
+
+echo "Variables actuelles sur Railway :"
+railway variables
+
+echo "== Rebuild & déploiement sur Railway =="
+railway up --service "$SERVICE" --detach
+
+echo "== Migrations =="
+railway run --service "$SERVICE" bundle exec rails db:migrate
+
+echo "== Terminé =="
+echo "Consulte les logs avec : railway logs --service \"$SERVICE\" --follow"
+
