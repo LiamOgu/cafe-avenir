@@ -1,0 +1,24 @@
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+node_modules
+log/*
+tmp/*
+storage/*
+*.log
+.DS_Store
+coverage
+.sass-cache
+README.md
+. kamal
+.kamal
+bin/kamal
+config/deploy.yml
+start.sh
+start.bat
+bin/docker-entrypoint
+bin/thrust
+*.md
+!.env.example

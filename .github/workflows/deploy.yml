@@ -1,0 +1,75 @@
+name: Deploy
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Set up SSH
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+
+      - name: Add server to known hosts
+        run: |
+          ssh-keyscan -H ${{ secrets.SSH_HOST }} >> ~/.ssh/known_hosts
+
+      - name: Deploy to server
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          APP_PATH: ${{ secrets.APP_PATH || '/var/www/cafe-avenir' }}
+        run: |
+          ssh $SSH_USER@$SSH_HOST << 'ENDSSH'
+            set -e
+            cd $APP_PATH
+            
+            echo "📥 Récupération du code..."
+            git fetch origin
+            git reset --hard origin/main
+            
+            echo "🐳 Construction des images Docker..."
+            docker compose build --no-cache web
+            
+            echo "🔄 Arrêt des services..."
+            docker compose down || true
+            
+            echo "🚀 Démarrage des services..."
+            docker compose up -d
+            
+            echo "⏳ Attente du démarrage de l'application..."
+            sleep 10
+            
+            echo "📦 Exécution des migrations..."
+            docker compose exec -T web ./bin/rails db:migrate || true
+            
+            echo "🧹 Nettoyage des anciennes images..."
+            docker image prune -f
+            
+            echo "✅ Déploiement terminé !"
+            
+            echo ""
+            echo "📊 Statut des services:"
+            docker compose ps
+          ENDSSH
+
+      - name: Health check
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          APP_PATH: ${{ secrets.APP_PATH || '/var/www/cafe-avenir' }}
+        run: |
+          ssh $SSH_USER@$SSH_HOST << 'ENDSSH'
+            cd $APP_PATH
+            echo "📋 Logs récents de l'application:"
+            docker compose logs --tail=30 web
+          ENDSSH
